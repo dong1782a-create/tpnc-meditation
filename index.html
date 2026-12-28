@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>주일말씀 묵상하기</title>
+<style>
+  :root {
+    --sage: #5c877b;
+    --sage-deep: #3d6157;
+    --sage-soft: #eaf1ee;
+    --paper: #f7f4ec;
+    --sheet: #ffffff;
+    --ink: #222826;
+    --muted: #6c7773;
+    --line: #dce3df;
+    --gold: #b89146;
+    --fs: 1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sage: #6e9b8e;
+      --sage-deep: #4e776b;
+      --sage-soft: #1f2d29;
+      --paper: #141917;
+      --sheet: #1b2220;
+      --ink: #eef2f0;
+      --muted: #9aa7a2;
+      --line: #2d3834;
+      --gold: #cfa95d;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.65;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 0 calc(32px + env(safe-area-inset-bottom));
+  }
+  .cover-band {
+    background: var(--sage);
+    color: #fff;
+    padding: 18px 20px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .cover-meta { min-width: 0; }
+  .cover-kicker {
+    font-size: 12px;
+    opacity: 0.9;
+    margin: 0 0 2px;
+    font-weight: 600;
+  }
+  .cover-title {
+    font-family: "Hahmlet", Georgia, serif;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+  .cover-sub {
+    font-size: 13px;
+    opacity: 0.92;
+    margin: 0;
+  }
+  .cover-thumb {
+    width: 56px; height: 70px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid rgba(255,255,255,0.45);
+    flex-shrink: 0;
+  }
+
+  .sticky-bar {
+    background: var(--sheet);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 10px 16px 12px;
+  }
+  .day-tabs {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+  }
+  .day-tab {
+    flex: 1 0 auto;
+    min-width: 68px;
+    min-height: 44px;
+    border: 1.5px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 12px;
+    padding: 5px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform .1s ease, background .15s ease;
+  }
+  .day-tab:active { transform: scale(0.97); }
+  .day-tab.active {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: #fff;
+  }
+  .day-tab small { font-size: 11px; font-weight: 500; opacity: 0.88; }
+  .today-dot {
+    font-size: 10px;
+    color: var(--gold);
+    font-weight: 800;
+    margin-left: 3px;
+  }
+  .day-tab.active .today-dot { color: #ffe7a3; }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .tool-group { display: flex; gap: 6px; align-items: center; }
+  .tool-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tool-btn.on {
+    background: var(--sage-soft);
+    border-color: var(--sage);
+    color: var(--sage-deep);
+  }
+
+  .sheet {
+    padding: 18px 18px 8px;
+  }
+  .day-title {
+    font-family: "Hahmlet", Georgia, serif;
+    font-size: calc(22px * var(--fs));
+    line-height: 1.38;
+    margin: 2px 0 14px;
+    letter-spacing: -0.02em;
+  }
+  .step-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sage-deep);
+    background: var(--sage-soft);
+    padding: 3px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .verse-box {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .verse-ref {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sage);
+    margin-bottom: 6px;
+  }
+  .verse-text {
+    font-family: "Hahmlet", Georgia, serif;
+    font-size: calc(17px * var(--fs));
+    line-height: 1.75;
+    margin: 0;
+  }
+
+  .audio-box {
+    background: var(--sage-soft);
+    border: 1.5px solid var(--sage);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .audio-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .audio-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sage-deep);
+  }
+  .audio-time {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--sage-deep);
+    font-variant-numeric: tabular-nums;
+  }
+  .prog-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(0,0,0,0.08);
+    border-radius: 99px;
+    overflow: hidden;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .prog-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--sage);
+    transition: width .1s linear;
+  }
+  .audio-ctrls {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr 0.85fr;
+    gap: 8px;
+  }
+  .act-btn {
+    min-height: 44px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--sheet);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .act-btn.primary {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: #fff;
+  }
+
+  .card-box {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .meditation-text {
+    font-size: calc(16px * var(--fs));
+    line-height: 1.75;
+    margin: 0;
+  }
+  .save-badge {
+    float: right;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sage-deep);
+  }
+
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .chk-row {
+    width: 100%;
+    min-height: 48px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    font-family: inherit;
+    font-size: calc(15px * var(--fs));
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .chk-row.done {
+    background: var(--sage-soft);
+    border-color: var(--sage);
+  }
+  .chk-box {
+    width: 24px; height: 24px;
+    border-radius: 7px;
+    border: 2px solid var(--sage);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .chk-row.done .chk-box { background: var(--sage); }
+  .chk-row.done .chk-txt { text-decoration: line-through; color: var(--muted); }
+
+  textarea.note-input {
+    width: 100%;
+    min-height: 120px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 13px 15px;
+    font-family: inherit;
+    font-size: calc(15.5px * var(--fs));
+    line-height: 1.65;
+    resize: vertical;
+    margin-top: 6px;
+  }
+  textarea.note-input:focus {
+    outline: none;
+    border-color: var(--sage);
+  }
+  .voice-tip {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 8px 0 0;
+  }
+
+  .footer {
+    margin: 22px 18px 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .footer img { height: 28px; opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="cover-band">
+    <div class="cover-meta">
+      <p class="cover-kicker" id="todayBanner">더품는교회 오늘의 말씀묵상</p>
+      <h1 class="cover-title">오늘도 내일도 채워주시는 하나님!</h1>
+      <p class="cover-sub">에베소서 5:15-21 · 김현동 목사 (12.28~01.01)</p>
+    </div>
+    <img class="cover-thumb" src="cover.png" alt="주일말씀 묵상하기 표지" />
+  </header>
+
+  <div class="sticky-bar">
+    <nav class="day-tabs" id="dayTabs" aria-label="날짜 선택"></nav>
+    <div class="toolbar">
+      <div class="tool-group">
+        <button type="button" class="tool-btn" id="fontBtn">가+ 글자 크기</button>
+        <button type="button" class="tool-btn" id="ttsBtn">♪ 말씀 읽어주기</button>
+        <button type="button" class="tool-btn" id="archBtn">지난 묵상</button>
+      </div>
+      <span style="font-size:12px;color:var(--muted);" id="progressTxt">0/3 완료</span>
+    </div>
+  </div>
+
+  <main class="sheet" id="sheet"></main>
+
+  <footer class="footer">
+    <span>더품는교회 · 주일말씀 묵상하기</span>
+    <img src="logo.png" alt="더품는교회" />
+  </footer>
+</div>
+
+<script>
+const DAYS = [
+  {
+    id: "day1",
+    iso: "2026-12-28",
+    tab: "월",
+    date: "12.28",
+    title: "내 안의 ‘영적 싱크홀’ 돌아보기",
+    verseRef: "에베소서 5장 15~16절",
+    verseText: "“그런즉 너희가 어떻게 행할지를 자세히 주의하여 지혜 없는 자 같이 하지 말고 오직 지혜 있는 자 같이 하여 세월을 아끼라 때가 악하니라”",
+    meditation: "겉은 멀쩡해 보여도 속이 조금씩 비어가는 싱크홀처럼, 신앙생활 속 나도 모르게 생긴 작은 빈틈을 오늘 말씀 앞에 비춰 봅니다.",
+    audio: "day1.mp3",
+    checks: [
+      "오늘 말씀 한 번 더 천천히 읽기",
+      "내 마음속 가장 먼저 메워 주시길 바라는 빈틈 떠올리기",
+      "주님께 솔직히 기도로 아뢰기"
+    ]
+  },
+  {
+    id: "day2",
+    iso: "2026-12-29",
+    tab: "화",
+    date: "12.29",
+    title: "‘신앙의 패배주의’를 은혜로 내려놓기",
+    verseRef: "에베소서 5장 15~16절 · 말씀 묵상",
+    verseText: "“내가 잘해서 하나님께서 나를 붙드시는 것이 아니고, 내가 넘어졌다고 하나님이 나를 놓으시는 것도 아닙니다. 내게 뚫린 싱크홀은 하나님이 메우십니다.”",
+    meditation: "내 행위로 싱크홀을 메우려 할 때 패배감이 찾아옵니다. 나의 연약함을 메우시는 주님의 은혜를 의지합니다.",
+    audio: "day2.mp3",
+    checks: [
+      "오늘 말씀 한 번 더 읽기",
+      "자책 대신 ‘제 힘이 아니라 주님의 은혜를 의지합니다’ 고백하기",
+      "기도와 감사 한 줄 적기"
+    ]
+  },
+  {
+    id: "day3",
+    iso: "2026-12-30",
+    tab: "수",
+    date: "12.30",
+    title: "‘자기만족’을 넘어 계속 채움 받기",
+    verseRef: "에베소서 5장 17~18절",
+    verseText: "“그러므로 어리석은 자가 되지 말고 오직 주의 뜻이 무엇인가 이해하라 술 취하지 말라 이는 방탕한 것이니 오직 성령으로 충만함을 받으라”",
+    meditation: "과거의 은혜에만 머무르는 자기만족을 넘어, 오늘도 내일도 지속적으로 성령의 충만함을 구합니다.",
+    audio: "day3.mp3",
+    checks: [
+      "오늘 말씀 한 번 더 읽기",
+      "“예전엔 그랬는데…” 대신 “오늘도 저를 채워 주세요” 기도하기",
+      "말씀 한 구절 마음에 품기"
+    ]
+  },
+  {
+    id: "day4",
+    iso: "2026-12-31",
+    tab: "목",
+    date: "12.31",
+    title: "말씀의 거울로 한 해를 돌아보기",
+    verseRef: "골로새서 3장 16절",
+    verseText: "“그리스도의 말씀이 너희 속에 풍성히 거하여 모든 지혜로 피차 가르치며 권면하고 감사하는 마음으로 하나님을 찬양하고”",
+    meditation: "넘어진 자에겐 ‘다시 받으라’, 멈춘 자에겐 ‘계속 받으라’ 하시는 주님 앞에서 2026년 한 해를 감사로 정리합니다.",
+    audio: "day4.mp3",
+    checks: [
+      "오늘 말씀 한 번 더 읽기",
+      "2026년 하나님이 채워 주신 감사 제목 3가지 적기",
+      "한 해를 지켜주신 주님께 감사 기도 드리기"
+    ]
+  },
+  {
+    id: "day5",
+    iso: "2027-01-01",
+    tab: "금",
+    date: "01.01",
+    title: "오늘도 내일도 채우실 주님과 새해 열기",
+    verseRef: "에베소서 5장 19~20절",
+    verseText: "“시와 찬송과 신령한 노래들로 서로 화답하며 너희의 마음으로 주께 노래하며 찬송하며 범사에 우리 주 예수 그리스도의 이름으로 항상 아버지 하나님께 감사하며”",
+    meditation: "우리의 싱크홀을 메우시려 예수 그리스도를 보내주신 하나님께서, 새해에도 오늘도 내일도 변함없이 우리의 삶을 채우십니다.",
+    audio: "day5.mp3",
+    checks: [
+      "오늘 말씀 한 번 더 읽기",
+      "가족·성도에게 “올해도 주님의 은혜가 가득 채워지길 축복합니다” 인사 건네기",
+      "새해 첫 기도 제목 적기"
+    ]
+  }
+];
+
+function getTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+const todayIso = getTodayIso();
+const autoIdx = DAYS.findIndex(x => x.iso === todayIso);
+let currentIdx = sessionStorage.getItem("tpnc_devotion_day") !== null
+  ? Number(sessionStorage.getItem("tpnc_devotion_day"))
+  : (autoIdx >= 0 ? autoIdx : 0);
+if (currentIdx < 0 || currentIdx >= DAYS.length) currentIdx = 0;
+
+const SCALES = [1, 1.16, 1.32];
+const SCALE_LABELS = ["가+ 크게", "가++ 더 크게", "가 보통"];
+let scaleIdx = Number(localStorage.getItem("tpnc_devotion_font_scale") || "0");
+if (scaleIdx < 0 || scaleIdx >= SCALES.length) scaleIdx = 0;
+document.documentElement.style.setProperty("--fs", String(SCALES[scaleIdx]));
+
+let audioEl = null;
+let autoPlayOnTab = false;
+let showArchive = false;
+let speeds = [1.0, 1.2, 0.85];
+let speedIdx = 0;
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "00:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function stopTts() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  const btn = document.getElementById("ttsBtn");
+  if (btn) btn.classList.remove("on");
+}
+
+document.getElementById("fontBtn").addEventListener("click", () => {
+  scaleIdx = (scaleIdx + 1) % SCALES.length;
+  localStorage.setItem("tpnc_devotion_font_scale", String(scaleIdx));
+  document.documentElement.style.setProperty("--fs", String(SCALES[scaleIdx]));
+  document.getElementById("fontBtn").textContent = SCALE_LABELS[scaleIdx];
+});
+
+document.getElementById("ttsBtn").addEventListener("click", () => {
+  const btn = document.getElementById("ttsBtn");
+  if (!("speechSynthesis" in window)) {
+    btn.textContent = "♪ 음성 읽기 미지원";
+    return;
+  }
+  if (window.speechSynthesis.speaking) {
+    stopTts();
+    btn.textContent = "♪ 말씀 읽어주기";
+    return;
+  }
+  const d = DAYS[currentIdx];
+  const u = new SpeechSynthesisUtterance(`${d.title}. ${d.verseRef}. ${d.verseText}. ${d.meditation}`);
+  u.lang = "ko-KR";
+  u.rate = 0.95;
+  u.onend = () => {
+    btn.classList.remove("on");
+    btn.textContent = "♪ 말씀 읽어주기";
+  };
+  btn.classList.add("on");
+  btn.textContent = "■ 읽기 멈춤";
+  window.speechSynthesis.speak(u);
+});
+
+document.getElementById("archBtn").addEventListener("click", () => {
+  showArchive = !showArchive;
+  const btn = document.getElementById("archBtn");
+  btn.classList.toggle("on", showArchive);
+  btn.textContent = showArchive ? "오늘 묵상으로" : "지난 묵상";
+  render();
+});
+
+function render() {
+  stopTts();
+  document.getElementById("fontBtn").textContent = SCALE_LABELS[scaleIdx];
+  const d = DAYS[currentIdx];
+  const banner = document.getElementById("todayBanner");
+  banner.textContent = d.iso === todayIso
+    ? `더품는교회 오늘의 묵상 · ${d.date}(${d.tab}) 자동 열림`
+    : `더품는교회 주일말씀 묵상 · ${d.date}(${d.tab})`;
+
+  const tabsEl = document.getElementById("dayTabs");
+  tabsEl.innerHTML = DAYS.map((item, i) => `
+    <button type="button" class="day-tab ${i === currentIdx ? "active" : ""}" data-idx="${i}">
+      <span>${item.tab}${item.iso === todayIso ? '<span class="today-dot">●</span>' : ""}</span>
+      <small>${item.date}</small>
+    </button>
+  `).join("");
+
+  tabsEl.querySelectorAll(".day-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (audioEl) {
+        audioEl.pause();
+        audioEl = null;
+      }
+      showArchive = false;
+      document.getElementById("archBtn").classList.remove("on");
+      document.getElementById("archBtn").textContent = "지난 묵상";
+      currentIdx = Number(btn.dataset.idx);
+      sessionStorage.setItem("tpnc_devotion_day", String(currentIdx));
+      autoPlayOnTab = true;
+      render();
+    });
+  });
+
+  if (showArchive) {
+    const sheet = document.getElementById("sheet");
+    sheet.innerHTML = `
+      <h2 class="day-title">지난 주일말씀 묵상</h2>
+      <section class="card-box">
+        <div class="step-pill">이번 주 · 2026.12.28 ~ 2027.01.01</div>
+        <p style="font-weight:700;font-size:17px;margin:4px 0;">오늘도 내일도 채워주시는 하나님!</p>
+        <p style="font-size:14px;color:var(--muted);margin:0 0 12px;">에베소서 5:15-21 · 김현동 목사</p>
+        <button type="button" class="act-btn primary" style="width:100%;" id="goCurrentBtn">이번 주 묵상 열기</button>
+      </section>
+      <section class="card-box">
+        <div class="step-pill">지난 주 · 2026.12.21 ~ 12.25</div>
+        <p style="font-weight:700;font-size:17px;margin:4px 0;">벼랑 끝에 선, 하나님의 사람!</p>
+        <p style="font-size:14px;color:var(--muted);margin:0;">사무엘하 16:1-23 · 김현동 목사 (샘플 아카이브)</p>
+      </section>
+      <section class="card-box">
+        <div class="step-pill">2주 전 · 2026.12.14 ~ 12.18</div>
+        <p style="font-weight:700;font-size:17px;margin:4px 0;">기계처럼 말고, 자녀처럼!</p>
+        <p style="font-size:14px;color:var(--muted);margin:0;">에베소서 5:1-14 · 김현동 목사 (샘플 아카이브)</p>
+      </section>
+    `;
+    document.getElementById("goCurrentBtn").addEventListener("click", () => {
+      showArchive = false;
+      document.getElementById("archBtn").classList.remove("on");
+      document.getElementById("archBtn").textContent = "지난 묵상";
+      render();
+    });
+    return;
+  }
+
+  let doneCount = 0;
+  const checksHtml = d.checks.map((txt, ci) => {
+    const key = `tpnc_devotion_20261227_${d.id}_chk_${ci}`;
+    const done = localStorage.getItem(key) === "1";
+    if (done) doneCount++;
+    return `<button type="button" class="chk-row ${done ? "done" : ""}" data-key="${key}">
+      <span class="chk-box">${done ? "✓" : ""}</span>
+      <span class="chk-txt">${txt}</span>
+    </button>`;
+  }).join("");
+  document.getElementById("progressTxt").textContent = `${doneCount}/${d.checks.length} 완료`;
+
+  const noteKey = `tpnc_devotion_20261227_${d.id}_note`;
+  const savedNote = localStorage.getItem(noteKey) || "";
+
+  const sheet = document.getElementById("sheet");
+  sheet.innerHTML = `
+    <h2 class="day-title">${d.title}</h2>
+
+    <section class="verse-box">
+      <div class="step-pill">① 오늘의 성경 말씀</div>
+      <div class="verse-ref">${d.verseRef}</div>
+      <p class="verse-text">${d.verseText}</p>
+    </section>
+
+    <section class="audio-box">
+      <div class="audio-head">
+        <span class="audio-label">② 김현동 목사 설교 음성</span>
+        <span class="audio-time" id="audioTime">00:00 / 00:00</span>
+      </div>
+      <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div>
+      <div class="audio-ctrls">
+        <button type="button" class="act-btn" id="back10">◀ 10초</button>
+        <button type="button" class="act-btn primary" id="playBtn">▶ 재생</button>
+        <button type="button" class="act-btn" id="fwd10">10초 ▶</button>
+        <button type="button" class="act-btn" id="spdBtn">${speeds[speedIdx].toFixed(1)}x</button>
+      </div>
+    </section>
+
+    <section class="card-box">
+      <div class="step-pill">③ 오늘의 말씀 묵상</div>
+      <p class="meditation-text">${d.meditation}</p>
+    </section>
+
+    <section class="card-box">
+      <div class="step-pill">④ 오늘의 실천 체크</div>
+      <span class="save-badge">✓ 자동 저장됨</span>
+      <div class="checklist">${checksHtml}</div>
+    </section>
+
+    <section class="card-box">
+      <div class="step-pill">⑤ 나의 묵상노트 & 기도</div>
+      <span class="save-badge">✓ 자동 보관</span>
+      <textarea class="note-input" id="noteInput" placeholder="오늘 마음에 남은 말씀이나 기도·감사 제목을 적어 보세요.">${savedNote.replace(/</g, "&lt;")}</textarea>
+      <p class="voice-tip">말로 적으시려면 키보드 오른쪽 아래 마이크 버튼을 눌러 말씀하세요.</p>
+    </section>
+  `;
+
+  // Audio setup with resume position
+  audioEl = new Audio(d.audio);
+  audioEl.preload = "metadata";
+  audioEl.playbackRate = speeds[speedIdx];
+  const posKey = `tpnc_devotion_pos_${d.id}`;
+
+  const playBtn = document.getElementById("playBtn");
+  const timeEl = document.getElementById("audioTime");
+  const fillEl = document.getElementById("progFill");
+
+  audioEl.addEventListener("loadedmetadata", () => {
+    const savedPos = Number(sessionStorage.getItem(posKey) || "0");
+    if (savedPos > 0 && savedPos < audioEl.duration - 1) {
+      audioEl.currentTime = savedPos;
+    }
+    timeEl.textContent = `${fmtTime(audioEl.currentTime)} / ${fmtTime(audioEl.duration)}`;
+    if (audioEl.duration > 0) {
+      fillEl.style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
+    }
+  });
+
+  audioEl.addEventListener("timeupdate", () => {
+    sessionStorage.setItem(posKey, String(audioEl.currentTime));
+    timeEl.textContent = `${fmtTime(audioEl.currentTime)} / ${fmtTime(audioEl.duration)}`;
+    if (audioEl.duration > 0) {
+      fillEl.style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
+    }
+  });
+
+  audioEl.addEventListener("ended", () => {
+    playBtn.textContent = "▶ 다시 듣기";
+    sessionStorage.setItem(posKey, "0");
+  });
+
+  if (autoPlayOnTab) {
+    autoPlayOnTab = false;
+    audioEl.play().then(() => { playBtn.textContent = "❚❚ 일시정지"; }).catch(() => {});
+  }
+
+  playBtn.addEventListener("click", () => {
+    if (audioEl.paused) {
+      audioEl.play().then(() => { playBtn.textContent = "❚❚ 일시정지"; }).catch(() => {});
+    } else {
+      audioEl.pause();
+      playBtn.textContent = "▶ 재생";
+    }
+  });
+
+  document.getElementById("back10").addEventListener("click", () => {
+    audioEl.currentTime = Math.max(0, audioEl.currentTime - 10);
+  });
+  document.getElementById("fwd10").addEventListener("click", () => {
+    if (isFinite(audioEl.duration)) {
+      audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 10);
+    }
+  });
+  document.getElementById("spdBtn").addEventListener("click", () => {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    audioEl.playbackRate = speeds[speedIdx];
+    document.getElementById("spdBtn").textContent = `${speeds[speedIdx]}x`;
+  });
+  document.getElementById("progTrack").addEventListener("click", (e) => {
+    if (!isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    audioEl.currentTime = ratio * audioEl.duration;
+  });
+
+  sheet.querySelectorAll(".chk-row").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key;
+      const next = localStorage.getItem(key) === "1" ? "0" : "1";
+      localStorage.setItem(key, next);
+      render();
+    });
+  });
+
+  const noteInput = document.getElementById("noteInput");
+  noteInput.addEventListener("input", () => {
+    localStorage.setItem(noteKey, noteInput.value);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
